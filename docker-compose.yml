@@ -1,0 +1,27 @@
+services:
+  backend:
+    build: ./backend
+    container_name: devops-infra-backend
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./backend/src/terraform:/app/src/terraform
+      - ./backend/src/ansible:/app/src/ansible
+      - ~/.ssh:/root/.ssh
+      - ~/.ssh/proxmox_root_id_rsa:/root/.ssh/proxmox_root_id_rsa:ro
+      - ~/.ssh/id_rsa_terraform:/root/.ssh/id_rsa_terraform:ro
+      - ~/.ssh/id_rsa_terraform.pub:/root/.ssh/id_rsa_terraform.pub:ro
+    environment:
+      - HOME=/root
+    env_file:
+      - ./backend/.env
+
+  frontend:
+    build: ./frontend
+    container_name: devops-infra-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    env_file:
+      - ./frontend/.env
